@@ -7,7 +7,8 @@ service cloud.firestore {
     function emailsDonos() {
       return [
         'jvborba04@gmail.com',
-        'temperosdanona5@gmail.com'
+        'temperosdanona5@gmail.com',
+        'camily.jbc@gmail.com'
       ];
     }
     // =========================================================================================
