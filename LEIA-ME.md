@@ -97,7 +97,7 @@ Se no iPhone, com o app instalado na tela inicial, o login com Google não abrir
 ## Atualizar o app depois
 
 1. Suba os arquivos alterados no GitHub (Add file > Upload files, substituindo).
-2. No `sw.js`, troque `caixa-v5` para `caixa-v6` (e assim por diante). Sem isso, alguns celulares continuam mostrando a versão antiga.
+2. No `sw.js`, aumente o número em `caixa-v8` (para `caixa-v9` e assim por diante). Sem isso, alguns celulares continuam mostrando a versão antiga.
 
 ## Limites do plano gratuito
 
