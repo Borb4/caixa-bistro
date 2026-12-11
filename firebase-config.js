@@ -15,5 +15,5 @@ export const firebaseConfig = {
 //    Tem que ser a MESMA lista do firestore.rules. Eles veem tudo, fazem backup e liberam os funcionários (aba Ajustes).
 export const emailsDonos = [
   "jvborba04@gmail.com",
-  // "email-do-sogro@gmail.com",   <- tire as duas barras do começo e coloque o e-mail do dono
+  "temperosdanona5@gmail.com",
 ];
