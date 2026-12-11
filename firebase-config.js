@@ -16,4 +16,5 @@ export const firebaseConfig = {
 export const emailsDonos = [
   "jvborba04@gmail.com",
   "temperosdanona5@gmail.com",
+  "camily.jbc@gmail.com",
 ];
