@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caixa · Temperos da Nona</title>
+<meta name="theme-color" content="#F7F3EC">
+<meta name="description" content="Controle de entradas, saídas, contas e fechamento de caixa do restaurante.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caixa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  /* Estilo da logo Temperos da Nona: bege, traço branco, tinta marrom; poucas cores e muito respiro. */
+  --brand:#D7CAB7; --brand-ink:#4A3B2E;
+  --bg:#F7F3EC; --surface:#FFFDF9; --sunken:#F0E9DE; --fg:#3A2F25; --muted:#857564; --line:#E6DCCD;
+  --accent:#4A3B2E; --accent-ink:#FFFDF9; --accent-soft:#EADFCF;
+  --pos:#5B7A34; --pos-soft:#EAF0DF; --neg:#B4472D; --neg-soft:#F8E6DF; --warn:#A0670C; --warn-soft:#F7ECD6;
+  --g-variavel:#B8740F; --g-fixo:#008A72; --g-salario:#4C5BB8; --g-surpresa:#B83A26;
+  --display:"Fraunces",Georgia,serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Nunito",system-ui,sans-serif;
+  --r:16px; --nav:66px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --brand:#5A4E40; --brand-ink:#F1E9DD;
+  --bg:#1E1915; --surface:#27211B; --sunken:#2F2820; --fg:#F1E9DD; --muted:#B3A592; --line:#3A3128;
+  --accent:#D7CAB7; --accent-ink:#2A221B; --accent-soft:#3A3128;
+  --pos:#A3C06F; --pos-soft:#29301D; --neg:#E8866C; --neg-soft:#3A221B; --warn:#E2AE5A; --warn-soft:#382C17;
+  --g-variavel:#D08A22; --g-fixo:#22A88E; --g-salario:#7D8DE0; --g-surpresa:#E0664E;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;
+  padding-top:max(14px,env(safe-area-inset-top,0px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.5rem;font-weight:600}
+h2{font-size:1.12rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.label{font-size:.8rem;font-weight:700;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .warnc{color:var(--warn)}
+
+/* topo */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hello{display:flex;align-items:center;gap:12px;min-width:0}
+.hello .logo{width:52px;height:52px;border-radius:50%;flex:none;display:block}
+.hello .label{display:block}
+.hright{display:flex;align-items:center;gap:10px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sync[data-s="ok"] .dot{background:var(--pos)}
+.sync[data-s="warn"] .dot{background:var(--warn)}
+.sync[data-s="busy"] .dot{background:var(--accent)}
+.demo{background:var(--accent-soft);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px;font-size:.9rem}
+.demo .seg{max-width:340px}
+
+/* navegação inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{display:flex;width:100%;max-width:760px}
+nav.tabs button{flex:1;border:0;background:none;height:var(--nav);display:grid;place-items:center;align-content:center;gap:2px;color:var(--muted);font-size:.72rem;font-weight:700}
+nav.tabs button .ic{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{color:var(--fg)}
+nav.tabs button[aria-current="page"] .ic{background:var(--brand);border-radius:999px;padding:3px;width:44px;height:30px;color:var(--brand-ink)}
+
+/* blocos */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:600px){.tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;min-width:0}
+.tile .v{font-size:1.3rem;font-weight:800;overflow-wrap:anywhere}
+.tiles .tile.big,.tiles .tile.wide{grid-column:1/-1}
+@media (min-width:600px){.tiles .tile.big,.tiles .tile.wide{grid-column:auto}}
+.tile.big{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.tile.big .label{color:inherit;opacity:.75}
+.tile .sub{font-size:.78rem;color:var(--muted)}
+.tile.big .sub{color:inherit;opacity:.75}
+
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigbtn{border:0;border-radius:18px;padding:20px 12px;display:grid;gap:6px;justify-items:center;font-weight:800;font-size:1.05rem}
+.bigbtn svg{width:30px;height:30px}
+.bigbtn .ic{font-size:1.9rem;line-height:1}
+.bigbtn.in{background:#5B7A34;color:#fff}
+.bigbtn.out{background:#B4472D;color:#fff}
+
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:13px 16px;font-weight:700;font-size:1rem}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{padding:8px 12px;font-size:.85rem;border-radius:8px}
+.btn.danger{background:var(--neg);color:#fff}
+.link{border:0;background:none;color:var(--accent);font-weight:600;padding:0;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>.flabel{font-size:.85rem;font-weight:700;color:var(--muted)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+input.money{font-size:1.6rem;font-weight:600;padding:12px 14px}
+.msg{font-size:.88rem;min-height:1.2em}
+.msg.err{color:var(--neg)}
+
+/* botões de escolha (chips) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;font-weight:600;font-size:.92rem;color:var(--fg)}
+.chips button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--sunken);border-radius:10px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:9px 6px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.gchips button[data-g="variavel"][aria-pressed="true"]{background:var(--g-variavel);border-color:var(--g-variavel);color:#fff}
+.gchips button[data-g="fixo"][aria-pressed="true"]{background:var(--g-fixo);border-color:var(--g-fixo);color:#fff}
+.gchips button[data-g="surpresa"][aria-pressed="true"]{background:var(--g-surpresa);border-color:var(--g-surpresa);color:#fff}
+.hint{font-size:.8rem;color:var(--muted)}
+
+/* listas de lançamentos */
+.days{display:grid;gap:14px}
+.day{display:grid;gap:2px}
+.day-h{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:4px}
+.tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line);border-radius:6px;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.tx:last-child{border-bottom:0}
+button.tx:hover{background:var(--sunken)}
+.tx .desc{font-weight:700;overflow-wrap:anywhere}
+.tx .meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tx .val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--sunken);color:var(--muted)}
+.chip.g-fixo{background:color-mix(in srgb,var(--g-fixo) 16%,transparent);color:var(--g-fixo)}
+.chip.g-variavel{background:color-mix(in srgb,var(--g-variavel) 16%,transparent);color:var(--g-variavel)}
+.chip.g-salario{background:color-mix(in srgb,var(--g-salario) 16%,transparent);color:var(--g-salario)}
+.chip.g-surpresa{background:color-mix(in srgb,var(--g-surpresa) 16%,transparent);color:var(--g-surpresa)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:.92rem}
+
+/* gráficos */
+.bars{display:grid;gap:10px}
+.bar-row{display:grid;gap:4px}
+.bar-h{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.bar{height:10px;background:var(--sunken);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:999px;background:var(--neg)}
+.stack{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--sunken);gap:2px}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl td.num{font-size:.8rem}
+.tbl th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{text-align:right;padding:8px 3px;border-bottom:1px dashed var(--line);white-space:nowrap}
+.tbl tfoot td{font-weight:800;border-bottom:0;border-top:1px solid var(--line)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--body);font-size:10px;fill:var(--muted)}
+
+/* contas */
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;border-left-width:5px}
+.item[data-s="late"]{border-left-color:var(--neg)}
+.item[data-s="today"],.item[data-s="soon"]{border-left-color:var(--warn)}
+.item[data-s="paid"]{border-left-color:var(--pos)}
+.item[data-s="paid"] .desc{opacity:.75}
+.item .desc{font-weight:700;overflow-wrap:anywhere}
+.item .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.item .acts button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:700}
+.item .acts button.pay{background:var(--pos);border-color:var(--pos);color:#fff}
+.st{font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px}
+.st.late{background:var(--neg-soft);color:var(--neg)}
+.st.today,.st.soon{background:var(--warn-soft);color:var(--warn)}
+.st.ok{background:var(--sunken);color:var(--muted)}
+.st.paid{background:var(--pos-soft);color:var(--pos)}
+.del.confirm{background:var(--neg)!important;color:#fff!important;border-color:var(--neg)!important}
+details.add{border-top:1px solid var(--line);padding-top:10px}
+details.add summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none}
+details.add summary::-webkit-details-marker{display:none}
+details.add[open] summary{margin-bottom:12px}
+
+/* fechamento */
+.calc{display:grid;gap:6px;background:var(--sunken);border-radius:10px;padding:12px 14px}
+.calc .l{display:flex;justify-content:space-between;gap:8px}
+.calc .l.total{border-top:1px solid var(--line);padding-top:6px;font-weight:800}
+.result{border-radius:10px;padding:14px;font-weight:700;text-align:center}
+.result.ok{background:var(--pos-soft);color:var(--pos)}
+.result.falta{background:var(--neg-soft);color:var(--neg)}
+.result.sobra{background:var(--warn-soft);color:var(--warn)}
+
+/* ajustes */
+.catlist{display:grid;gap:6px}
+.catrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.catrow select{padding:7px 8px;font-size:.85rem;width:auto}
+.catrow .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:700;color:var(--muted)}
+
+/* janela de lançamento */
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;width:100%;margin:auto 0 0 0}
+dialog::backdrop{background:rgba(5,12,9,.55)}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto;display:grid;gap:14px;max-height:94dvh;overflow:auto}
+@media (min-width:700px){dialog{margin:auto}.sheet{border-radius:20px}}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet-h .x{border:0;background:var(--sunken);width:36px;height:36px;border-radius:50%;font-size:1.1rem}
+.sheet.entrada .sheet-h h2{color:var(--pos)}
+.sheet.saida .sheet-h h2{color:var(--neg)}
+
+.monthnav{display:flex;align-items:center;justify-content:center;gap:8px}
+.iconbtn{border:1px solid var(--line);background:var(--surface);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;line-height:1}
+.monthname{font-family:var(--display);font-weight:600;font-size:1.15rem;min-width:9.5em;text-align:center}
+
+.auth{max-width:400px;margin:6vh auto 0;display:grid;gap:18px}
+.auth .brand{display:flex;align-items:center;gap:12px}
+.auth .brand{flex-direction:column;text-align:center}
+.auth .brand img{width:180px;height:180px;border-radius:50%}
+.btn.google{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.notice{background:var(--warn-soft);border-radius:var(--r);padding:14px 16px;display:grid;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:30;max-width:calc(100% - 32px);text-align:center}
+@media (max-width:380px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="v-loading"><p class="muted">Abrindo o caixa…</p></div>
+
+<!-- Entrar / criar conta -->
+<div class="auth" id="v-auth" hidden>
+  <div class="brand"><img src="logo.png" alt="Temperos da Nona"><div><span class="label">Temperos da Nona</span><h1>Caixa</h1></div></div>
+  <section class="panel">
+    <button class="btn google" id="btnGoogle" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
+    <div class="ou"><span>ou com e-mail e senha</span></div>
+    <h2 id="authTitle">Entrar</h2>
+    <form id="authForm" novalidate>
+      <div class="field"><label for="a-email">E-mail</label><input id="a-email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="a-senha">Senha</label><input id="a-senha" type="password" autocomplete="current-password" minlength="8" required></div>
+      <button class="btn" id="authBtn" type="submit">Entrar</button>
+      <div class="msg" id="authMsg" aria-live="polite"></div>
+    </form>
+    <button class="link" id="authSwitch" type="button">Primeira vez? Criar conta</button>
+    <button class="link" id="authReset" type="button">Esqueci minha senha</button>
+  </section>
+</div>
+
+<!-- Confirmar e-mail -->
+<div class="auth" id="v-verify" hidden>
+  <section class="panel">
+    <h2>Confirme seu e-mail</h2>
+    <p>Enviamos um link para <b id="vEmail"></b>. Abra o e-mail (olhe também o spam), toque no link e volte aqui.</p>
+    <button class="btn" id="vDone" type="button">Já confirmei</button>
+    <button class="btn ghost" id="vResend" type="button">Reenviar e-mail</button>
+    <button class="link" id="vOut" type="button">Usar outra conta</button>
+    <div class="msg" id="vMsg" aria-live="polite"></div>
+  </section>
+</div>
+
+<!-- App -->
+<div class="wrap" id="v-app" hidden>
+  <header>
+    <div class="hello"><img class="logo" src="logo.png" alt="Temperos da Nona"><div><span class="label" id="who">Temperos da Nona</span><h1 id="pageTitle">Hoje</h1></div></div>
+    <div class="hright">
+      <span class="sync" id="sync" data-s="busy"><span class="dot"></span><span id="synctxt">Conectando…</span></span>
+      <button class="btn ghost small" id="btnInstall" type="button" hidden>Instalar</button>
+    </div>
+  </header>
+
+  <div class="demo" id="demoBox" hidden>
+    <span><b>Modo demonstração.</b> Os dados ficam só neste aparelho. Para usar de verdade, siga o LEIA-ME e cole a configuração do Firebase.</span>
+    <div class="seg" role="group" aria-label="Ver como">
+      <button type="button" data-papel="dono">Ver como dono</button>
+      <button type="button" data-papel="func">Ver como funcionário</button>
+    </div>
+  </div>
+
+  <div class="notice" id="denied" hidden>
+    <b>Seu e-mail ainda não tem acesso a este caixa.</b>
+    <span>Peça para o dono abrir <b>Ajustes</b> no app dele e liberar <b id="deniedEmail"></b>. Depois feche e abra o app de novo.</span>
+  </div>
+
+  <!-- ABA HOJE -->
+  <section id="t-hoje" class="tab" data-tab="hoje">
+    <div class="wrap">
+      <div class="bigbtns">
+        <button class="bigbtn in" type="button" data-novo="entrada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Entrou dinheiro</button>
+        <button class="bigbtn out" type="button" data-novo="saida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>Saiu dinheiro</button>
+      </div>
+      <div class="tiles" id="hojeTiles"></div>
+      <section class="panel">
+        <div class="panel-h"><h2>Movimentos de hoje</h2><span class="muted small" id="hojeCount"></span></div>
+        <p class="hint">Errou algo? Toque no lançamento para corrigir ou excluir.</p>
+        <div class="days" id="hojeLista"></div>
+      </section>
+      <div id="alertasHoje"></div>
+    </div>
+  </section>
+
+  <!-- ABA MÊS -->
+  <section id="t-mes" class="tab" data-tab="mes" hidden>
+    <div class="wrap">
+      <div class="monthnav">
+        <button class="iconbtn" id="prev" type="button" aria-label="Mês anterior">‹</button>
+        <div class="monthname" id="monthname">—</div>
+        <button class="iconbtn" id="next" type="button" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="tiles" id="mesTiles"></div>
+      <section class="panel">
+        <h2>Entradas e saídas por dia</h2>
+        <div id="chartDias"></div>
+      </section>
+      <section class="panel">
+        <h2>Tipo de gasto</h2>
+        <div id="porGrupo"></div>
+      </section>
+      <section class="panel">
+        <h2>Para onde foi o dinheiro</h2>
+        <div class="bars" id="porCat"></div>
+      </section>
+      <section class="panel">
+        <h2>Perda com taxas de cartão e vale</h2>
+        <div id="perdaTaxas"></div>
+      </section>
+      <section class="panel">
+        <h2>De onde veio o dinheiro</h2>
+        <div class="bars" id="porEntrada"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><h2>Todos os movimentos</h2><button class="btn ghost small" id="btnCsv" type="button">Baixar planilha</button></div>
+        <div class="seg" role="group" aria-label="Filtrar" id="filtroMes">
+          <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-f="entrada" aria-pressed="false">Entradas</button>
+          <button type="button" data-f="saida" aria-pressed="false">Saídas</button>
+        </div>
+        <div class="days" id="mesLista"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ABA CONTAS -->
+  <section id="t-contas" class="tab" data-tab="contas" hidden>
+    <div class="wrap">
+      <div class="monthnav">
+        <button class="iconbtn" id="cprev" type="button" aria-label="Mês anterior">‹</button>
+        <div class="monthname" id="cmonthname">—</div>
+        <button class="iconbtn" id="cnext" type="button" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="tiles" id="contasTiles"></div>
+
+      <section class="panel">
+        <div class="panel-h"><h2>Gastos fixos do mês</h2><span class="muted small" id="fixosTotal"></span></div>
+        <p class="hint">Contas que se repetem todo mês: aluguel, luz, água, internet, contador… Cadastre uma vez e só marque como paga.</p>
+        <div class="items" id="fixosLista"></div>
+        <details class="add">
+          <summary>+ Cadastrar gasto fixo</summary>
+          <form id="fixoForm" novalidate>
+            <div class="field"><label for="fx-desc">Nome</label><input id="fx-desc" autocomplete="off" placeholder="Ex: aluguel"></div>
+            <div class="row2">
+              <div class="field"><label for="fx-valor">Valor (R$)</label><input id="fx-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+              <div class="field"><label for="fx-dia">Vence todo dia</label><input id="fx-dia" inputmode="numeric" autocomplete="off" placeholder="10"></div>
+            </div>
+            <div class="field"><label for="fx-cat">Categoria</label><select id="fx-cat"></select></div>
+            <button class="btn" type="submit">Salvar gasto fixo</button>
+            <div class="msg err" id="fixoMsg" aria-live="polite"></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><h2>Salários</h2><span class="muted small" id="salTotal"></span></div>
+        <p class="hint">Só o dono vê esta parte.</p>
+        <div class="items" id="equipeLista"></div>
+        <details class="add">
+          <summary>+ Cadastrar funcionário</summary>
+          <form id="funcForm" novalidate>
+            <div class="field"><label for="fu-nome">Nome</label><input id="fu-nome" autocomplete="off" placeholder="Ex: Maria"></div>
+            <div class="row2">
+              <div class="field"><label for="fu-sal">Salário (R$)</label><input id="fu-sal" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+              <div class="field"><label for="fu-dia">Paga todo dia</label><input id="fu-dia" inputmode="numeric" autocomplete="off" placeholder="5"></div>
+            </div>
+            <button class="btn" type="submit">Salvar funcionário</button>
+            <div class="msg err" id="funcMsg" aria-live="polite"></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><h2>Contas a pagar avulsas</h2><span class="muted small" id="contasTotal"></span></div>
+        <p class="hint">Boletos de fornecedor e contas que não se repetem.</p>
+        <div class="items" id="contasLista"></div>
+        <details class="add">
+          <summary>+ Adicionar conta a pagar</summary>
+          <form id="contaForm" novalidate>
+            <div class="field"><label for="ct-desc">Fornecedor ou conta</label><input id="ct-desc" autocomplete="off" placeholder="Ex: distribuidora de bebidas"></div>
+            <div class="row2">
+              <div class="field"><label for="ct-valor">Valor (R$)</label><input id="ct-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+              <div class="field"><label for="ct-venc">Vencimento</label><input id="ct-venc" type="date"></div>
+            </div>
+            <div class="field"><label for="ct-cat">Categoria</label><select id="ct-cat"></select></div>
+            <button class="btn" type="submit">Adicionar conta</button>
+            <div class="msg err" id="contaMsg" aria-live="polite"></div>
+          </form>
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <!-- ABA DEVEDORES -->
+  <section id="t-devedores" class="tab" data-tab="devedores" hidden>
+    <div class="wrap">
+      <div class="tiles" id="devTiles"></div>
+      <section class="panel">
+        <div class="panel-h"><h2>Quem está devendo</h2></div>
+        <input id="dv-busca" type="search" placeholder="Procurar pelo nome" autocomplete="off">
+        <div class="items" id="devLista"></div>
+        <details class="add">
+          <summary>+ Novo devedor</summary>
+          <form id="devForm" novalidate>
+            <div class="field"><label for="dv-nome">Nome</label><input id="dv-nome" autocomplete="off" placeholder="Ex: Seu Antônio da oficina"></div>
+            <div class="row2">
+              <div class="field"><label for="dv-valor">Quanto deve (R$)</label><input id="dv-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+              <div class="field"><label for="dv-comb">Combinou pagar em</label><input id="dv-comb" type="date"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="dv-tel">Telefone (opcional)</label><input id="dv-tel" inputmode="tel" autocomplete="off"></div>
+              <div class="field"><label for="dv-obs">Do quê? (opcional)</label><input id="dv-obs" autocomplete="off" maxlength="80" placeholder="Ex: almoço da semana"></div>
+            </div>
+            <button class="btn" type="submit">Salvar devedor</button>
+            <div class="msg err" id="devMsg" aria-live="polite"></div>
+          </form>
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <!-- ABA FECHAR CAIXA -->
+  <section id="t-caixa" class="tab" data-tab="caixa" hidden>
+    <div class="wrap">
+      <section class="panel">
+        <div class="panel-h"><h2>Fechamento do dia</h2><input id="fc-data" type="date" style="width:auto"></div>
+        <div class="tiles" id="fcTiles"></div>
+        <form id="fcForm" novalidate>
+          <div class="field"><label for="fc-troco">Dinheiro na gaveta quando abriu (troco)</label><input id="fc-troco" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="hint" id="fcTrocoHint"></span></div>
+          <div class="calc" id="fcCalc"></div>
+          <div class="field"><label for="fc-contado">Quanto tem na gaveta agora? (conte as notas e moedas)</label><input id="fc-contado" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+          <div id="fcResult"></div>
+          <div class="field"><label for="fc-retirado">Quanto vai tirar da gaveta para guardar ou depositar?</label><input id="fc-retirado" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="hint" id="fcFica"></span></div>
+          <div class="field"><label for="fc-obs">Observação (opcional)</label><textarea id="fc-obs" rows="2" placeholder="Ex: faltou R$ 5, troco errado na mesa 3"></textarea></div>
+          <button class="btn" type="submit" id="fcBtn">Fechar o caixa</button>
+          <div class="msg err" id="fcMsg" aria-live="polite"></div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Últimos fechamentos</h2>
+        <div class="items" id="fcLista"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ABA AJUSTES -->
+  <section id="t-ajustes" class="tab" data-tab="ajustes" hidden>
+    <div class="wrap">
+      <section class="panel" id="pPessoas">
+        <h2>Quem pode usar o app</h2>
+        <p class="hint">Coloque o e-mail de cada funcionário. Ele cria a conta no app com esse mesmo e-mail. Funcionários lançam entradas e saídas e fecham o caixa, mas não veem o resumo do mês, as contas nem os salários.</p>
+        <div class="catlist" id="pessoasLista"></div>
+        <form id="pessoaForm" class="row" novalidate style="display:flex">
+          <input id="pe-email" type="email" autocomplete="off" placeholder="email-do-funcionario@gmail.com" style="flex:1;min-width:200px">
+          <button class="btn small" type="submit">Liberar</button>
+        </form>
+        <div class="msg err" id="pessoaMsg" aria-live="polite"></div>
+      </section>
+      <section class="panel">
+        <h2>Taxas de cada forma de recebimento</h2>
+        <p class="hint">Coloque a % que a maquininha ou a empresa do vale desconta de cada venda. O app usa isso para calcular quanto vocês perdem com taxas no Resumo do mês.</p>
+        <form id="taxasForm" novalidate>
+          <div class="catlist" id="taxasLista"></div>
+          <button class="btn small" type="submit">Salvar taxas</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Categorias de saída</h2>
+        <p class="hint">O tipo escolhido aqui já vem marcado quando alguém lança um gasto dessa categoria.</p>
+        <div class="catlist" id="catSaida"></div>
+        <form id="catSaidaForm" class="row" novalidate style="display:flex">
+          <input id="cs-nome" autocomplete="off" placeholder="Nova categoria" maxlength="40" style="flex:1;min-width:160px">
+          <button class="btn small" type="submit">Adicionar</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Categorias de entrada</h2>
+        <div class="catlist" id="catEntrada"></div>
+        <form id="catEntradaForm" class="row" novalidate style="display:flex">
+          <input id="ce-nome" autocomplete="off" placeholder="Nova categoria" maxlength="40" style="flex:1;min-width:160px">
+          <button class="btn small" type="submit">Adicionar</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Backup</h2>
+        <p class="hint">Guarde uma cópia de tudo uma vez por semana (por exemplo no Google Drive ou no WhatsApp para você mesmo). A planilha abre no Excel; o arquivo .json serve para restaurar os dados no app se algo der errado.</p>
+        <p class="small" id="bkUltimo"></p>
+        <div class="row"><button class="btn small" id="btnBkXlsx" type="button">Baixar planilha completa (Excel)</button><button class="btn ghost small" id="btnBkJson" type="button">Baixar arquivo para restaurar (.json)</button></div>
+        <details class="add">
+          <summary>Restaurar um backup</summary>
+          <div style="display:grid;gap:10px">
+            <input id="bkArquivo" type="file" accept=".json,application/json">
+            <p class="hint" id="bkInfo"></p>
+            <button class="btn danger del" id="btnBkRestaurar" type="button" hidden>Restaurar este backup</button>
+          </div>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>Conta</h2>
+        <p class="muted small" id="contaInfo"></p>
+        <div class="row"><button class="btn ghost" id="btnOut" type="button">Sair</button><button class="btn ghost" id="btnDemoReset" type="button" hidden>Apagar dados de demonstração</button></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" hidden aria-label="Seções">
+  <div class="in">
+    <button type="button" data-go="hoje" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg>Hoje</button>
+    <button type="button" data-go="mes" data-dono><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V11M10 19V6M15 19v-9M20 19v-5"/></svg>Mês</button>
+    <button type="button" data-go="contas" data-dono><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10v17l-2.5-1.6-2.5 1.6-2.5-1.6L7 20.5z"/><path d="M10 8h4M10 12h4"/></svg>Contas</button>
+    <button type="button" data-go="devedores"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><path d="M6 17h12M10 8h5M10 11h5"/></svg>Fiado</button>
+    <button type="button" data-go="caixa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.4"/><path d="M6.5 10v5M17.5 10v5"/></svg>Caixa</button>
+    <button type="button" data-go="ajustes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>Ajustes</button>
+  </div>
+</nav>
+
+<!-- Janela de lançamento -->
+<dialog id="dlg">
+  <div class="sheet" id="sheet">
+    <div class="sheet-h"><h2 id="dlgTitle">Saiu dinheiro</h2><button class="x" type="button" id="dlgClose" aria-label="Fechar">✕</button></div>
+    <form id="txForm" novalidate>
+      <div class="field"><label for="f-valor">Valor (R$)</label><input id="f-valor" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+      <div class="field"><span class="flabel" id="lblCat">Com o quê?</span><div class="chips" id="f-cats" role="group" aria-labelledby="lblCat"></div></div>
+      <div class="field" id="grupoField"><span class="flabel" id="lblGrupo">Que tipo de gasto?</span>
+        <div class="chips gchips" id="f-grupo" role="group" aria-labelledby="lblGrupo">
+          <button type="button" data-g="variavel">Do dia a dia</button>
+          <button type="button" data-g="fixo">Fixo do mês</button>
+          <button type="button" data-g="surpresa">Imprevisto</button>
+        </div>
+        <span class="hint" id="grupoHint"></span>
+      </div>
+      <div class="field"><span class="flabel" id="lblForma">Pago como?</span>
+        <div class="chips" id="f-forma" role="group" aria-labelledby="lblForma"></div>
+      </div>
+      <div class="field"><label for="f-desc">Descrição (opcional)</label><input id="f-desc" autocomplete="off" maxlength="120" placeholder="Ex: 3 fardos de refrigerante"></div>
+      <div class="field"><label for="f-data">Data</label><input id="f-data" type="date"></div>
+      <button class="btn" type="submit" id="txSave">Salvar</button>
+      <button class="btn ghost del" type="button" id="txDel" hidden>Excluir lançamento</button>
+      <div class="msg err" id="txMsg" aria-live="polite"></div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
