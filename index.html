@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caixa · Temperos da Nona</title>
-<meta name="theme-color" content="#F7F3EC">
+<meta name="theme-color" content="#FCFAF6">
+<meta name="color-scheme" content="light only">
 <meta name="description" content="Controle de entradas, saídas, contas e fechamento de caixa do restaurante.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Caixa">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap">
@@ -29,13 +30,13 @@
   --mono:"Nunito",system-ui,sans-serif;
   --r:16px; --nav:66px; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: never-dark){:root{
   --brand:#5A4E40; --brand-ink:#F1E9DD;
   --bg:#1E1915; --surface:#27211B; --sunken:#2F2820; --fg:#F1E9DD; --muted:#B3A592; --line:#3A3128;
   --accent:#D7CAB7; --accent-ink:#2A221B; --accent-soft:#3A3128;
   --pos:#A3C06F; --pos-soft:#29301D; --neg:#E8866C; --neg-soft:#3A221B; --warn:#E2AE5A; --warn-soft:#382C17;
   --g-variavel:#D08A22; --g-fixo:#22A88E; --g-salario:#7D8DE0; --g-surpresa:#E0664E;
-  color-scheme:dark}}
+  color-scheme:light}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -233,8 +234,8 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
 
 /* ===== Tema "caderno de caixa": papel claro, tinta marrom, linhas finas, sem caixinhas ===== */
 :root{--bg:#FCFAF6;--surface:#FFFFFF;--sunken:#F4EFE7;--fg:#2F2924;--muted:#8A7D70;--line:#E8E0D3;--accent:#2F2924;--accent-ink:#FCFAF6;
-  --pos:#56703A;--neg:#A84A31;--warn:#9A6A12;--pos-soft:#EEF2E6;--neg-soft:#F8EBE6;--warn-soft:#F6EEDD;--r:6px}
-@media (prefers-color-scheme: dark){:root{--bg:#1C1916;--surface:#221E1A;--sunken:#2A2520;--fg:#EFE8DE;--muted:#A89A8A;--line:#36302A;--accent:#EFE8DE;--accent-ink:#1C1916;
+  --pos:#56703A;--neg:#A84A31;--warn:#9A6A12;--pos-soft:#EEF2E6;--neg-soft:#F8EBE6;--warn-soft:#F6EEDD;--r:6px;color-scheme:light}
+@media (prefers-color-scheme: never-dark){:root{--bg:#1C1916;--surface:#221E1A;--sunken:#2A2520;--fg:#EFE8DE;--muted:#A89A8A;--line:#36302A;--accent:#EFE8DE;--accent-ink:#1C1916;
   --pos:#9DB877;--neg:#E08A70;--warn:#DDAE5E;--pos-soft:#252A1E;--neg-soft:#2E211C;--warn-soft:#2E2718}}
 body{letter-spacing:.005em}
 h1{font-weight:500;font-size:1.6rem}
