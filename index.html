@@ -303,6 +303,38 @@ details.add{border-top:0}
 .sync{font-size:.75rem}
 .wrap>.panel:first-child{border-top:0;padding-top:4px}
 .iconbtn{border-radius:6px;background:transparent}
+
+/* ===== Marcações mais visíveis com as cores da logo colorida (caramelo e marrom) ===== */
+:root{--line:#D5C4A4;--rule:#A8865A;--caramel:#8C6A3F;--brand:#DFD5BA}
+header{border-bottom:1px solid var(--rule)}
+.panel+.panel,.wrap>.panel{border-top:1px solid var(--line)}
+.tile{border-bottom:1px solid var(--line)}
+.day-h{border-bottom:1.5px solid var(--rule)}
+.tx{border-bottom:1px solid var(--line)}
+.empty{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line);border-left-color:var(--line)}
+input,select,textarea{border-color:var(--line)}
+input:focus,select:focus,textarea:focus{border-color:var(--caramel);box-shadow:0 0 0 3px #EFE6D3}
+.chips button,.seg,.iconbtn,.item .acts button,.catrow .x,.sheet-h .x,.btn.ghost,.btn.google,.calc{border-color:var(--line)}
+.btn.ghost{color:var(--caramel)}
+.link,details.add summary{color:var(--caramel)}
+.iconbtn{color:var(--caramel);border-width:1.5px}
+nav.tabs{border-top:1px solid var(--rule)}
+nav.tabs button{color:#8E7F70}
+nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:800}
+nav.tabs button[aria-current="page"] .ic{color:var(--caramel);stroke-width:2.2}
+nav.tabs button[aria-current="page"]::before{height:3px;left:22%;right:22%;background:var(--caramel);border-radius:0 0 2px 2px}
+.bar,.stack{background:#EFE6D3}
+.catrow{border-bottom:1px solid var(--line)}
+.chart line{stroke:var(--line)}
+.tbl th{border-bottom:1.5px solid var(--rule)}
+.tbl td{border-bottom:1px solid var(--line)}
+.tbl tfoot td{border-top:1.5px solid var(--rule)}
+.hello .logo{box-shadow:0 0 0 1px var(--line)}
+.tiles .tile.big{grid-column:1/-1}
+.tile .v{white-space:nowrap}
+@media (min-width:600px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles:has(> .tile:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#chartDias .chart{max-width:560px}
 </style>
 </head>
 <body>
