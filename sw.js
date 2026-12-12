@@ -1,5 +1,5 @@
 // Ao publicar uma versão nova do app, troque o número abaixo (v2, v3...) para os celulares atualizarem.
-const CACHE = "caixa-v11";
+const CACHE = "caixa-v12";
 const ARQUIVOS = ["./", "./index.html", "./app.js", "./firebase-config.js", "./dados.js", "./planilha.js", "./pdf.js", "./manifest.webmanifest", "./icon-192.png", "./logo.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
